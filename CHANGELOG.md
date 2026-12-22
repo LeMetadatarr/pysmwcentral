@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a1](https://github.com/LeMetadatarr/pysmwcentral/tree/0.0.4a1) (2026-12-22)
+
+[Full Changelog](https://github.com/LeMetadatarr/pysmwcentral/compare/0.0.3a1...0.0.4a1)
+
+**Merged pull requests:**
+
+- fix: raise on a reply that cannot be read [\#14](https://github.com/LeMetadatarr/pysmwcentral/pull/14) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a1](https://github.com/LeMetadatarr/pysmwcentral/tree/0.0.3a1) (2026-12-22)
 
 [Full Changelog](https://github.com/LeMetadatarr/pysmwcentral/compare/0.0.2a1...0.0.3a1)
