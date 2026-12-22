@@ -5,6 +5,7 @@ from typing import Optional
 
 from pysmwcentral import transport
 from pysmwcentral.models import Hack
+from pysmwcentral.transport import HackNotFound, SMWCentralError
 
 
 def get_hack(hack_id: int) -> Hack:
@@ -20,7 +21,8 @@ def get_hack(hack_id: int) -> Hack:
         A :class:`~pysmwcentral.models.Hack` instance.
 
     Raises:
-        RuntimeError: when no file matches the given id.
+        HackNotFound: when no file matches the given id.
+        SMWCentralError: when the reply is not a file record.
         requests.HTTPError: on transport errors other than a 404 miss.
     """
     import requests
@@ -31,16 +33,21 @@ def get_hack(hack_id: int) -> Hack:
         # An unknown id answers 404; surface that as a clean "not found".
         status = getattr(getattr(exc, "response", None), "status_code", None)
         if status == 404:
-            raise RuntimeError(f"Hack not found: {hack_id!r}") from exc
+            raise HackNotFound(f"Hack not found: {hack_id!r}") from exc
         raise
-    if not data or not isinstance(data, dict) or not data.get("id"):
-        raise RuntimeError(f"Hack not found: {hack_id!r}")
+    if data is None:
+        raise HackNotFound(f"Hack not found: {hack_id!r}")
+    if not isinstance(data, dict) or not data.get("id"):
+        raise SMWCentralError(f"getfile: no file record for {hack_id!r}")
     return Hack.from_api(data)
 
 
 def find_hack(hack_id: int) -> Optional[Hack]:
-    """Like :func:`get_hack` but returns ``None`` instead of raising on a miss."""
+    """Like :func:`get_hack` but returns ``None`` for an unknown id.
+
+    Every other failure raises.
+    """
     try:
         return get_hack(hack_id)
-    except (RuntimeError, ValueError):
+    except HackNotFound:
         return None

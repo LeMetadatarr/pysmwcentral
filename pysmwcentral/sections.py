@@ -46,6 +46,9 @@ def list_section(
 
     Returns:
         A :class:`~pysmwcentral.models.SectionList`.
+
+    Raises:
+        SMWCentralError: when the reply is not a page of a section.
     """
     params = {
         "s": section,
@@ -55,6 +58,10 @@ def list_section(
         "u": moderated,
     }
     data = transport.get_json("getsectionlist", params)
+    rows = data.get("data") if isinstance(data, dict) else None
+    if (not isinstance(rows, list) or "last_page" not in data
+            or not all(isinstance(row, dict) and row.get("id") for row in rows)):
+        raise transport.SMWCentralError(f"getsectionlist: no page of {section!r} in the reply")
     return SectionList.from_api(data, section=section)
 
 
