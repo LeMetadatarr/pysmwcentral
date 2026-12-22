@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a3](https://github.com/LeMetadatarr/pysmwcentral/tree/0.0.4a3) (2026-12-22)
+
+[Full Changelog](https://github.com/LeMetadatarr/pysmwcentral/compare/0.0.4a2...0.0.4a3)
+
+**Merged pull requests:**
+
+- test: deselect the live tests in a plain pytest run [\#17](https://github.com/LeMetadatarr/pysmwcentral/pull/17) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a2](https://github.com/LeMetadatarr/pysmwcentral/tree/0.0.4a2) (2026-12-22)
 
 [Full Changelog](https://github.com/LeMetadatarr/pysmwcentral/compare/0.0.4a1...0.0.4a2)
