@@ -17,7 +17,7 @@ see: dataset.md
 | `search(query, section, order_by, direction, max_hacks=0)` | The `Hack` objects whose name or tags hold `query` |
 | `get_hack(id)` | One `Hack`, or an error |
 | `find_hack(id)` | One `Hack`, or `None` |
-| `crawl(sections=None, seen=None, max_entries=0)` | One `dict` for each entry, by default of all sections |
+| `crawl(sections=None, *, seen=None, max_entries=0)` | One `dict` for each entry, by default of all sections |
 
 `SECTIONS` holds the section names, `ORDER_BY` the sort keys and `DIRECTIONS` the two directions. The client does not check your values. `moderated=1` asks for moderated entries only.
 
@@ -55,7 +55,7 @@ print([hack.name for hack in pysmwcentral.iter_hacks(max_hacks=2)])
 | Other HTTP error | `requests.HTTPError` |
 | A bot challenge page | `RuntimeError` |
 | A reply that is not JSON, or not a hack or a section page | `pysmwcentral.SMWCentralError` |
-| A network error | `requests.ConnectionError` or another `requests.RequestException` |
+| A network error or a timeout | An `OSError`: a `requests` exception, or a `curl_cffi` one with the `stealth` extra |
 
 `SMWCentralError` is a `RuntimeError`, and `HackNotFound` is a `SMWCentralError`. `find_hack` returns `None` only for an unknown id. Every other failure raises.
 
@@ -70,6 +70,10 @@ With `SMWC_PROXY_ON_429=1` and the `anon` extra (`anon_requests`), the client th
 ## Session
 
 The client uses one `CloudflareSession` from `unblock_requests`, a `requests.Session` subclass. `transport.get_session()` returns it: set `timeout` (seconds) or `proxies` there. The default timeout is 30 seconds. It also reads `HTTP_PROXY` and `HTTPS_PROXY`. `use_requests()` changes to a plain `requests.Session`, and `reset_session()` drops the current one.
+
+## The stealth extra
+
+`uv pip install --prerelease=allow ".[stealth]"` in the clone adds `curl_cffi`. The session then sends each request with the TLS fingerprint of a browser. A network error or a timeout is then a `curl_cffi` exception, which `except requests.RequestException` does not catch. Catch `OSError` to cover both. `use_requests()` does not use `curl_cffi`.
 
 ## What the client sends
 

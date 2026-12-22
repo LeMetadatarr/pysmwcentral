@@ -25,6 +25,8 @@ source .venv/bin/activate
 uv pip install --prerelease=allow .
 ```
 
+The extra `stealth` (`".[stealth]"` in place of `.`) adds `curl_cffi`, so requests carry the TLS fingerprint of a browser. See [the stealth extra](docs/sections.md#the-stealth-extra).
+
 ## Quickstart
 
 This example runs offline: it gives the client a made-up reply in place of the site.
