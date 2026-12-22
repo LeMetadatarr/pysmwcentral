@@ -37,7 +37,7 @@ themselves:
 
 ## Polite scraping
 
-- Default 0.5 s delay between requests (`pysmwcentral.set_delay`); bump it for
+- Default 2 s delay between requests (`pysmwcentral.set_delay`); bump it for
   bulk pulls — the API answers HTTP 429 when hammered.
 - Browser User-Agent; HTTP/JSON only, no FlareSolverr / headed browser.
 - Enumeration walks the paginated API, not a blind crawl.
