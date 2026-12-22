@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from pysmwcentral.version import __version__
 from pysmwcentral import transport
-from pysmwcentral.transport import set_delay, reset_session, get_json, use_requests
+from pysmwcentral.transport import (set_delay, reset_session, get_json, use_requests,
+                                   SMWCentralError, HackNotFound)
 from pysmwcentral.models import Author, Hack, SectionList
 from pysmwcentral.sections import (
     list_section,
@@ -29,11 +30,7 @@ def crawl(sections=None, *, seen=None, max_entries=0):
             if hack.id in seen:
                 continue
             seen.add(hack.id)
-            try:
-                d = hack.as_dict()
-            except Exception:
-                continue
-            yield d
+            yield hack.as_dict
             yielded += 1
             if max_entries and yielded >= max_entries:
                 return
@@ -46,6 +43,8 @@ __all__ = [
     "reset_session",
     "get_json",
     "use_requests",
+    "SMWCentralError",
+    "HackNotFound",
     "transport",
     # models
     "Author",

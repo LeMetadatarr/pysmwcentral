@@ -23,6 +23,17 @@ _HEADERS = {
     "Accept": "application/json",
 }
 
+TIMEOUT = 30
+
+
+class SMWCentralError(RuntimeError):
+    """The site gave a reply that cannot be read."""
+
+
+class HackNotFound(SMWCentralError):
+    """No file has the id."""
+
+
 _session: Optional[Any] = None
 _last_request: float = 0.0
 _min_delay: float = 2.0
@@ -153,6 +164,7 @@ def get_json(action: str, params: Optional[Dict[str, Any]] = None) -> Any:
 
     Raises:
         requests.HTTPError: on non-2xx HTTP responses.
+        SMWCentralError: when the body is not JSON.
     """
     _throttle()
     session = get_session()
@@ -160,7 +172,9 @@ def get_json(action: str, params: Optional[Dict[str, Any]] = None) -> Any:
     query: Dict[str, Any] = {"a": action}
     query.update(params or {})
 
-    resp = session.get(API_URL, params=query)
+    # a CloudflareSession holds a default timeout that a caller can set
+    timeout = getattr(session, "timeout", None) or TIMEOUT
+    resp = session.get(API_URL, params=query, timeout=timeout)
     if resp.status_code == 429:
         base_delay = 5.0
         max_retries = 8
@@ -168,14 +182,16 @@ def get_json(action: str, params: Optional[Dict[str, Any]] = None) -> Any:
             delay = min(base_delay * (2 ** attempt), 300.0)
             time.sleep(delay)
             _throttle()
-            resp = session.get(API_URL, params=query)
+            resp = session.get(API_URL, params=query, timeout=timeout)
             if resp.status_code != 429:
                 break
         else:
             if _truthy(os.environ.get("SMWC_PROXY_ON_429")):
-                proxied = _try_proxies("GET", API_URL, params=query)
+                proxied = _try_proxies("GET", API_URL, params=query, timeout=timeout)
                 if proxied is not None:
-                    return proxied.json()
-            resp.raise_for_status()
+                    resp = proxied
     resp.raise_for_status()
-    return resp.json()
+    try:
+        return resp.json()
+    except ValueError as exc:
+        raise SMWCentralError(f"{action}: the reply is not JSON") from exc
