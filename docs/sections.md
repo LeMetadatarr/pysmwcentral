@@ -49,16 +49,17 @@ print([hack.name for hack in pysmwcentral.iter_hacks(max_hacks=2)])
 
 | Case | What you get |
 | :--- | :--- |
-| Unknown id, `get_hack` | `RuntimeError` |
+| Unknown id, `get_hack` | `pysmwcentral.HackNotFound` |
 | Unknown id, `find_hack` | `None` |
+| An id that is not a number | `ValueError` |
 | Other HTTP error | `requests.HTTPError` |
-| A bot challenge page | `RuntimeError`, but `find_hack` returns `None` |
-| A reply that is not JSON | `ValueError`, but `find_hack` returns `None` |
+| A bot challenge page | `RuntimeError` |
+| A reply that is not JSON, or not a hack or a section page | `pysmwcentral.SMWCentralError` |
 | A network error | `requests.ConnectionError` or another `requests.RequestException` |
 
-Because of the two exceptions ([issue 12](https://github.com/LeMetadatarr/pysmwcentral/issues/12)), use `get_hack` when you must tell "not found" from "no answer": its "not found" message starts with `Hack not found`.
+`SMWCentralError` is a `RuntimeError`, and `HackNotFound` is a `SMWCentralError`. `find_hack` returns `None` only for an unknown id. Every other failure raises.
 
-An empty `SectionList` means that the reply held no entries. A reply with status 200 that holds no `data` gives the same, with no error.
+An empty `SectionList` means that the section page in the reply holds no entries.
 
 ## Rate limit
 
@@ -68,7 +69,7 @@ With `SMWC_PROXY_ON_429=1` and the `anon` extra (`anon_requests`), the client th
 
 ## Session
 
-The client uses one `CloudflareSession` from `unblock_requests`, a `requests.Session` subclass. `transport.get_session()` returns it: set `timeout` (seconds) or `proxies` there. It also reads `HTTP_PROXY` and `HTTPS_PROXY`. `use_requests()` changes to a plain `requests.Session`, and `reset_session()` drops the current one.
+The client uses one `CloudflareSession` from `unblock_requests`, a `requests.Session` subclass. `transport.get_session()` returns it: set `timeout` (seconds) or `proxies` there. The default timeout is 30 seconds. It also reads `HTTP_PROXY` and `HTTPS_PROXY`. `use_requests()` changes to a plain `requests.Session`, and `reset_session()` drops the current one.
 
 ## What the client sends
 
