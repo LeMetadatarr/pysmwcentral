@@ -35,6 +35,8 @@ Repository = "https://github.com/LeMetadatarr/pysmwcentral"
 Issues = "https://github.com/LeMetadatarr/pysmwcentral/issues"
 
 [tool.pytest.ini_options]
+# Live tests are off by default. Run them with: pytest -m live
+addopts = "-m 'not live'"
 markers = [
     "live: hits the live smwcentral.net API (deselect with -m 'not live')",
 ]
