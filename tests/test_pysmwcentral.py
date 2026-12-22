@@ -202,14 +202,15 @@ class TestHack:
         with pytest.raises(RuntimeError):
             hack.get_hack(1)
 
-    def test_find_hack_swallows_value_error(self, monkeypatch):
+    def test_find_hack_does_not_swallow_value_error(self, monkeypatch):
         from pysmwcentral import hack, transport
 
         def fake_get_json(action, params=None):
             raise ValueError("boom")
 
         monkeypatch.setattr(transport, "get_json", fake_get_json)
-        assert hack.find_hack("not-an-id") is None
+        with pytest.raises(ValueError):
+            hack.find_hack(1)
 
 
 # ---------------------------------------------------------------------------
