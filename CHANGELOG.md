@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.0a1](https://github.com/LeMetadatarr/pysmwcentral/tree/1.0.0a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/pysmwcentral/compare/0.0.4a3...1.0.0a1)
+
+**Breaking changes:**
+
+- fix!: return None from id\_from\_url for another address form [\#20](https://github.com/LeMetadatarr/pysmwcentral/pull/20) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a3](https://github.com/LeMetadatarr/pysmwcentral/tree/0.0.4a3) (2026-12-22)
 
 [Full Changelog](https://github.com/LeMetadatarr/pysmwcentral/compare/0.0.4a2...0.0.4a3)
