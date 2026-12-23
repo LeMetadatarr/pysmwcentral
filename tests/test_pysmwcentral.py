@@ -323,6 +323,42 @@ class TestIds:
         assert id_from_url("https://dl.smwcentral.net/42415/Foo.zip") == "42415"
         assert id_from_url("https://example.com/nope") is None
 
+    @pytest.mark.parametrize("url", [
+        "https://www.smwcentral.net/?p=profile&id=5",
+        "https://www.smwcentral.net/?p=viewthread&id=5",
+        "https://example.com/?id=5",
+        "https://example.com/?p=showhack&id=5",
+        "https://web.archive.org/web/2020/https://example.com/?id=5",
+        "https://web.archive.org/web/2020/https://www.smwcentral.net/?p=profile&id=5",
+    ])
+    def test_id_from_url_of_another_form(self, url):
+        assert id_from_url(url) is None
+
+    @pytest.mark.parametrize("url", [
+        "https://www.smwcentral.net/ajax.php?a=getfile&v=2&id=42415",
+        "https://smwcentral.net/?p=showhack&id=42415",
+        "https://www.smwcentral.net/?p=section&s=smwhacks&id=42415",
+        "/?p=showhack&id=42415",
+        "https://web.archive.org/web/2020/https://www.smwcentral.net/ajax.php?a=getfile&id=42415",
+        "https://web.archive.org/web/20200101000000/http://smwcentral.net/?p=showhack&id=42415",
+        "//web.archive.org/web/2020id_/https://www.smwcentral.net/?p=showhack&id=42415",
+        "example.com/?id=42415",
+    ])
+    def test_id_from_url_keeps_the_other_forms(self, url):
+        assert id_from_url(url) == "42415"
+
+    @pytest.mark.parametrize("url", [
+        "https://smwcentral.net/?p=section&a=details&id=5",
+        "https://smwcentral.net/?id=5&a=details&p=section#top",
+        "www.smwcentral.net/?p=section&a=details&id=5",
+        "?p=section&a=details&id=5",
+        "https://mirror.example.org/?p=section&a=details&id=5",
+        "https://web.archive.org/web/2020/https://www.smwcentral.net/?p=section&a=details&id=5",
+        "dl.smwcentral.net/5/x.zip",
+    ])
+    def test_id_from_url_of_a_file_on_any_host(self, url):
+        assert id_from_url(url) == "5"
+
     def test_hack_to_extra(self):
         h = Hack(
             id=42415,
