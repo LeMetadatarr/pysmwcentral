@@ -33,7 +33,8 @@ def id_from_url(url: str) -> Optional[str]:
     m = re.search(r"[?&]id=(\d+)", url)
     if m and not re.search(r"[?&]p=(profile|viewthread|viewforum|thread|forum)(?=[&#]|$)", url):
         # an archived copy names what the address inside it names
-        page = re.sub(r"^(?:https?:)?//web\.archive\.org/web/[^/]+/", "", url, flags=re.I)
+        page = re.sub(r"^(?:https?:)?//web\.archive\.org/(?:(?:web/)?(?:[\d*][^/]*/)?(?=https?://)|web/[^/]+/)",
+                      "", url, flags=re.I)
         site = re.match(r"(?:[a-z]+:)?//([^/?#]*)", page, re.I)
         if (not site or re.search(r"(^|[.@])smwcentral\.net(:\d+)?$", site[1], re.I)
                 or all(re.search(rf"[?&]{part}(?=[&#]|$)", url)
