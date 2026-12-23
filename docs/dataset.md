@@ -28,7 +28,7 @@ A number that the reply does not have is 0. The properties `type`, `difficulty`,
 
 ## External IDs
 
-`hack_to_extra(hack)` gives a `str` to `str` dict. It always has `smwcentral_id` and `smwcentral_url`, and it has the other `smwcentral_` keys when the value is not empty. `id_from_url(url)` returns the digits of the `id` parameter of an address, or of the path of a `dl.smwcentral.net` address, and `None` when there are none. An address with the host of another site gives `None`. It does not check the page: a profile address gives the id of a user ([issue 16](https://github.com/LeMetadatarr/pysmwcentral/issues/16)).
+`hack_to_extra(hack)` gives a `str` to `str` dict. It always has `smwcentral_id` and `smwcentral_url`, and it has the other `smwcentral_` keys when the value is not empty. `id_from_url(url)` returns the file id of a file page address (`?p=section&a=details&id=...`, on any host) or of a `dl.smwcentral.net` address. Every other address gives `None`, such as a profile address.
 
 ```python
 import pysmwcentral
