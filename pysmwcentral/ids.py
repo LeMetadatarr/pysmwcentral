@@ -9,12 +9,30 @@ from __future__ import annotations
 
 import re
 from typing import Optional
+from urllib.parse import urlsplit
 
 from pysmwcentral.models import Hack
 
 
+def _of_another_site(url: str) -> bool:
+    try:
+        parts = urlsplit(url.strip())
+        host = (parts.hostname or "").rstrip(".")
+    except ValueError:  # not a URL that can be split: nothing is sure
+        return False
+    ours = ("smwcentral.net", "smwc.me")
+    if not host or host in ours or host.endswith(tuple(f".{site}" for site in ours)):
+        return False
+    if "smwcentral-net" in host:  # a translating proxy
+        return False
+    return "smwcentral.net" not in f"{parts.path}?{parts.query}#{parts.fragment}".lower()
+
+
 def id_from_url(url: str) -> Optional[str]:
     """Extract an SMW Central file id from any smwcentral.net URL.
+
+    An address with the host of another site gives ``None``, unless its path or
+    query holds ``smwcentral.net``, as the address of an archived page does.
 
     Handles the ``?p=section&a=details&id=<id>`` file-page form and the
     ``dl.smwcentral.net/<id>/...`` download form.
@@ -25,7 +43,7 @@ def id_from_url(url: str) -> Optional[str]:
     Returns:
         The numeric id as a string, or ``None`` if the URL has none.
     """
-    if not url:
+    if not url or _of_another_site(url):
         return None
     m = re.search(r"[?&]id=(\d+)", url)
     if m:
