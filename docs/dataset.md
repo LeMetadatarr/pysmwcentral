@@ -1,86 +1,57 @@
-# Hugging Face dataset
+# Records and export
+<!-- agent-hint
+covers: the fields of a record, the external ID dict and the JSONL export
+source: pysmwcentral/models.py, pysmwcentral/ids.py, pysmwcentral/dataset.py
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: sections.md
+-->
 
-`pysmwcentral.dataset` flattens an SMW Central section into tabular rows, one
-Hugging Face dataset **config** per build. Each config is a streaming row
-flattener over [`iter_hacks`](sections.md) — it never materialises a whole
-section in memory.
+## Hack
 
-> ## Provenance & licence (read this first)
->
-> Rows carry **metadata only** — no ROM, patch, graphics, music, or image
-> binary is fetched or stored; `download_url` is the site's own link. Submissions
-> belong to their authors and SMW Central's terms apply. See
-> [../PROVENANCE.md](../PROVENANCE.md). Credit SMW Central and the listed authors
-> in any dataset card, and keep the `smwcentral_id` / `url` anchor in every row.
+Lists and single records give the same `Hack` class.
 
-## Configs
+| Field | Type |
+| :--- | :--- |
+| `id` | `int` |
+| `section`, `name`, `download_url` | `str` |
+| `authors` | `list[Author]`, each with `id`, `name`, `url` |
+| `rating` | `float` |
+| `downloads`, `size` | `int` |
+| `tags`, `images` | `list[str]` |
+| `submitted_at`, `moderated_at` | `int`, Unix time |
+| `moderated` | `bool` |
+| `obsoleted_by` | `int` or `None` |
+| `fields`, `raw_fields` | `dict`, different for each section |
 
-| config | source | join key | notable columns |
-| --- | --- | --- | --- |
-| `hacks` | `getsectionlist` (any section) | `smwcentral_id` | name, authors, type, difficulty, length, rating, downloads, tags, dates |
+A number that the reply does not have is 0. The properties `type`, `difficulty`, `description` (`str`), `length` (`int`), `demo` (`bool`), `author_names` and `url` read from these fields. `as_dict` is a property that gives a `dict`.
 
-Every row carries `smwcentral_id`, so rows stay anchored to metadatarr's
-dominant-ID chain. Pick the section with `section=` (`smwhacks`, `sm64hacks`,
-`yihacks`, ...).
+## External IDs
 
-## Streaming rows
-
-```python
-from pysmwcentral import dataset
-
-for row in dataset.iter_rows("hacks", section="smwhacks", limit=100):
-    print(row["smwcentral_id"], row["name"], row["type"])
-```
-
-Each row is a flat, JSON-serialisable dict:
-
-```json
-{
-  "smwcentral_id": 42415,
-  "section": "smwhacks",
-  "name": "Super Alex Demo",
-  "authors": ["Ding_Dong"],
-  "type": "Standard",
-  "difficulty": "Casual",
-  "length": 7,
-  "rating": 0.0,
-  "downloads": 56,
-  "size": 251138,
-  "tags": [],
-  "demo": true,
-  "submitted_at": 1779632214,
-  "moderated_at": 1779976938,
-  "url": "https://www.smwcentral.net/?p=section&a=details&id=42415",
-  "download_url": "https://dl.smwcentral.net/42415/Super%20Alex%20Demo.zip",
-  "extra": {"smwcentral_id": "42415", "...": "..."}
-}
-```
-
-## Export to JSON Lines
+`hack_to_extra(hack)` gives a `str` to `str` dict. It always has `smwcentral_id` and `smwcentral_url`, and it has the other `smwcentral_` keys when the value is not empty. `id_from_url(url)` returns the number in `id=...` of a `smwcentral.net` address, or the file id of a `dl.smwcentral.net` address. A profile or forum address gives `None`. An address of another site gives the id only in the file page form, `?p=section&a=details&id=...`. An archived copy (`web.archive.org/web/…`) gives what the archived address gives. An address without a scheme, such as `example.com/?id=5`, still gives the id.
 
 ```python
-from pysmwcentral import dataset
+import pysmwcentral
 
-dataset.export_jsonl("hacks", "hacks.jsonl", section="smwhacks", limit=1000)
+hack = pysmwcentral.Hack(id=5, name="Sample Hack")
+print(pysmwcentral.hack_to_extra(hack)["smwcentral_url"])
+print(pysmwcentral.id_from_url("https://dl.smwcentral.net/5/sample.zip"))
 ```
 
-Or from the command line:
+```text
+https://www.smwcentral.net/?p=section&a=details&id=5
+5
+```
+
+## Export to JSONL
 
 ```bash
-python -m pysmwcentral.dataset hacks --section smwhacks --out hacks.jsonl --delay 1
-python -m pysmwcentral.dataset hacks --section sm64hacks --limit 200 --delay 1
+python -m pysmwcentral.dataset hacks --section smwhacks --out hacks.jsonl --limit 100
 ```
 
-`--delay` raises the inter-request delay so a full-section pull stays under the
-site's HTTP 429 rate limit.
+`--delay` sets the seconds between requests, and `--quiet` stops the progress lines. From Python, use `dataset.iter_rows("hacks", section=..., limit=...)` or `dataset.export_jsonl("hacks", path, section=..., limit=...)`.
 
-## Building a `datasets.Dataset`
+`hacks` is the only config name, for every section. A row holds the metadata, the page address, the download address and the external ID dict in `extra`. The export downloads no file. It overwrites its output and cannot continue a stopped run.
 
-```python
-from datasets import Dataset
-from pysmwcentral import dataset
-
-rows = list(dataset.iter_rows("hacks", section="smwhacks", limit=5000))
-ds = Dataset.from_list(rows)
-ds.push_to_hub("your-org/smwcentral-hacks", config_name="hacks")  # carry the licence in the card
-```
+---
+[← List and fetch](sections.md) · [Home](index.md)

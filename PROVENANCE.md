@@ -20,8 +20,7 @@ link; following it is left to the caller and subject to the site's terms.
 ## Canonical id
 
 Every record carries the canonical `smwcentral_id` (the numeric file id). It is
-the anchor for the metadatarr `ExternalIds.extra` dict (`hack_to_extra`) and the
-join key for derived datasets.
+the anchor key for `hack_to_extra` and the join key for derived datasets.
 
 ## Licensing
 
@@ -38,7 +37,7 @@ themselves:
 
 ## Polite scraping
 
-- Default 0.5 s delay between requests (`pysmwcentral.set_delay`); bump it for
+- Default 2 s delay between requests (`pysmwcentral.set_delay`); bump it for
   bulk pulls — the API answers HTTP 429 when hammered.
 - Browser User-Agent; HTTP/JSON only, no FlareSolverr / headed browser.
 - Enumeration walks the paginated API, not a blind crawl.
