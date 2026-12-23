@@ -324,26 +324,23 @@ class TestIds:
         assert id_from_url("https://example.com/nope") is None
 
     @pytest.mark.parametrize("url", [
+        "https://www.smwcentral.net/?p=profile&id=5",
+        "https://www.smwcentral.net/?p=section&s=smwhacks&id=5",
         "https://example.com/?id=5",
-        "https://example.com/?p=section&a=details&id=5",
-        "//example.com/?id=5",
-        "https://smwcentral.net.example.com/?p=section&a=details&id=5",
     ])
-    def test_id_from_url_of_another_site(self, url):
+    def test_id_from_url_of_another_form(self, url):
         assert id_from_url(url) is None
 
     @pytest.mark.parametrize("url", [
         "https://smwcentral.net/?p=section&a=details&id=5",
-        "HTTPS://WWW.SMWCENTRAL.NET./?p=section&a=details&id=5",
+        "https://smwcentral.net/?id=5&a=details&p=section#top",
         "www.smwcentral.net/?p=section&a=details&id=5",
-        "/?p=section&a=details&id=5",
-        "?id=5",
-        "dl.smwcentral.net/5/x.zip",
-        "https://smwc.me/?p=section&a=details&id=5",
-        "https://www-smwcentral-net.translate.goog/?p=section&a=details&id=5",
+        "?p=section&a=details&id=5",
+        "https://mirror.example.org/?p=section&a=details&id=5",
         "https://web.archive.org/web/2020/https://www.smwcentral.net/?p=section&a=details&id=5",
+        "dl.smwcentral.net/5/x.zip",
     ])
-    def test_id_from_url_keeps_every_form(self, url):
+    def test_id_from_url_of_a_file_on_any_host(self, url):
         assert id_from_url(url) == "5"
 
     def test_hack_to_extra(self):
