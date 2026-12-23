@@ -330,6 +330,9 @@ class TestIds:
         "https://example.com/?p=showhack&id=5",
         "https://web.archive.org/web/2020/https://example.com/?id=5",
         "https://web.archive.org/web/2020/https://www.smwcentral.net/?p=profile&id=5",
+        "https://web.archive.org/https://example.com/?id=5",
+        "https://web.archive.org/web/https://example.com/?id=5",
+        "https://web.archive.org/save/https://example.com/?id=5",
     ])
     def test_id_from_url_of_another_form(self, url):
         assert id_from_url(url) is None
@@ -342,6 +345,9 @@ class TestIds:
         "https://web.archive.org/web/2020/https://www.smwcentral.net/ajax.php?a=getfile&id=42415",
         "https://web.archive.org/web/20200101000000/http://smwcentral.net/?p=showhack&id=42415",
         "//web.archive.org/web/2020id_/https://www.smwcentral.net/?p=showhack&id=42415",
+        "https://web.archive.org/https://www.smwcentral.net/?p=showhack&id=42415",
+        "https://web.archive.org/2020/https://www.smwcentral.net/?p=showhack&id=42415",
+        "https://web.archive.org/web/https://www.smwcentral.net/?p=showhack&id=42415",
         "example.com/?id=42415",
     ])
     def test_id_from_url_keeps_the_other_forms(self, url):
