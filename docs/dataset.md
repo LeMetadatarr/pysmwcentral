@@ -28,7 +28,7 @@ A number that the reply does not have is 0. The properties `type`, `difficulty`,
 
 ## External IDs
 
-`hack_to_extra(hack)` gives a `str` to `str` dict. It always has `smwcentral_id` and `smwcentral_url`, and it has the other `smwcentral_` keys when the value is not empty. `id_from_url(url)` returns the number in `id=...` of a `smwcentral.net` address, or the file id of a `dl.smwcentral.net` address. A profile or forum address gives `None`. An address of another site gives the id only in the file page form, `?p=section&a=details&id=...`.
+`hack_to_extra(hack)` gives a `str` to `str` dict. It always has `smwcentral_id` and `smwcentral_url`, and it has the other `smwcentral_` keys when the value is not empty. `id_from_url(url)` returns the number in `id=...` of a `smwcentral.net` address, or the file id of a `dl.smwcentral.net` address. A profile or forum address gives `None`. An address of another site gives the id only in the file page form, `?p=section&a=details&id=...`. An archived copy (`web.archive.org/web/…`) gives what the archived address gives. An address without a scheme, such as `example.com/?id=5`, still gives the id.
 
 ```python
 import pysmwcentral

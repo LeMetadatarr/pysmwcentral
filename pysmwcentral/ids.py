@@ -18,7 +18,8 @@ def id_from_url(url: str) -> Optional[str]:
 
     A profile or forum address names another thing and gives no id. The address
     of another site gives an id only in the ``?p=section&a=details&id=<id>``
-    file-page form, so a mirror or an archive gives it too. The
+    file-page form, so a mirror gives it too. A ``web.archive.org`` copy gives what
+    the archived address gives. The
     ``dl.smwcentral.net/<id>/...`` download form gives the id as well.
 
     Args:
@@ -31,7 +32,9 @@ def id_from_url(url: str) -> Optional[str]:
         return None
     m = re.search(r"[?&]id=(\d+)", url)
     if m and not re.search(r"[?&]p=(profile|viewthread|viewforum|thread|forum)(?=[&#]|$)", url):
-        site = re.match(r"(?:[a-z]+:)?//([^/?#]*)", url, re.I)
+        # an archived copy names what the address inside it names
+        page = re.sub(r"^(?:https?:)?//web\.archive\.org/web/[^/]+/", "", url, flags=re.I)
+        site = re.match(r"(?:[a-z]+:)?//([^/?#]*)", page, re.I)
         if (not site or re.search(r"(^|[.@])smwcentral\.net(:\d+)?$", site[1], re.I)
                 or all(re.search(rf"[?&]{part}(?=[&#]|$)", url)
                        for part in ("p=section", "a=details"))):
