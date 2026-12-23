@@ -325,11 +325,21 @@ class TestIds:
 
     @pytest.mark.parametrize("url", [
         "https://www.smwcentral.net/?p=profile&id=5",
-        "https://www.smwcentral.net/?p=section&s=smwhacks&id=5",
+        "https://www.smwcentral.net/?p=viewthread&id=5",
         "https://example.com/?id=5",
+        "https://example.com/?p=showhack&id=5",
     ])
     def test_id_from_url_of_another_form(self, url):
         assert id_from_url(url) is None
+
+    @pytest.mark.parametrize("url", [
+        "https://www.smwcentral.net/ajax.php?a=getfile&v=2&id=42415",
+        "https://smwcentral.net/?p=showhack&id=42415",
+        "https://www.smwcentral.net/?p=section&s=smwhacks&id=42415",
+        "/?p=showhack&id=42415",
+    ])
+    def test_id_from_url_keeps_the_other_forms(self, url):
+        assert id_from_url(url) == "42415"
 
     @pytest.mark.parametrize("url", [
         "https://smwcentral.net/?p=section&a=details&id=5",
